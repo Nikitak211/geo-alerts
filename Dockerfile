@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # ---------- Client build stage (official Node image; no curl | bash) ----------
-FROM node:20-bookworm-slim AS client
+FROM node:22.23.5-bookworm-slim AS client
 WORKDIR /src/client
 COPY client/package.json client/package-lock.json ./
 COPY client/scripts ./scripts
