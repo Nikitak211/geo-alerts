@@ -26,6 +26,8 @@ export type OrefAlert = {
 export type OrefNormalizedAlert = {
   id: string;
   title: string;
+  /** OREF category code ("1" = rockets and missiles). */
+  cat?: string;
   data: string[];
   positions: GeoPoint[];
   time?: Date;
@@ -37,11 +39,17 @@ export type TrajectoryInput = {
 };
 
 /** Detected source corridor label. */
-export type TrajectorySource = "lebanon" | "iran" | "unknown";
+export type TrajectorySource = "lebanon" | "iran" | "gaza" | "yemen" | "unknown";
 
 /** Result of trajectory engine: polyline + detected source. */
 export type TrajectoryResult = {
   /** Polyline from border (Iran/Lebanon side) to impact centroid; multiple points for smooth render. */
   polyline: GeoPoint[];
   source: TrajectorySource;
+  /** True when the line is an estimated origin → centroid arc. */
+  estimated?: boolean;
+  /** Human label of the estimated launch origin (e.g. "Gaza"). */
+  originLabel?: string;
+  /** Straight distance from estimated origin to centroid, km. */
+  distanceKm?: number;
 };

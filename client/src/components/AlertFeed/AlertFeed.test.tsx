@@ -31,6 +31,8 @@ const baseUiValue: OrefAlertUiValue = {
   disableSound: jest.fn(),
   unlockSound: jest.fn(),
   publish: jest.fn(),
+  testTrajectoryAlert: null,
+  setTestTrajectoryAlert: jest.fn(),
 };
 
 function setMatchMedia() {

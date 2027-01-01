@@ -7,7 +7,7 @@ import {
 } from "react";
 import type { GeoBox } from "../types";
 
-export type AlertPlace = { place: string; title: string };
+export type AlertPlace = { place: string; title: string; cat?: string };
 
 type AlertPlacesContextValue = {
   places: AlertPlace[];

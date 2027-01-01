@@ -6,10 +6,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePlaceResolver } from "../../../contexts/PlaceResolverContext";
+import { useOrefAlertUi } from "../../../contexts/OrefAlertUiContext";
 import { useOrefAlerts } from "./useOrefAlerts";
+import type { RawOrefPayload } from "../utils/alertNormalization";
 import { normalizeOrefAlert } from "../utils/alertNormalization";
 import { isEligibleForTrajectory, toEligibleAlert } from "../utils/alertEligibility";
-import { computeTrajectory } from "../utils/trajectory";
+import { computeEstimatedTrajectory } from "../utils/estimatedTrajectory";
 import { alertsApi } from "../../../utils/helper";
 import type { BoundarySegment } from "../utils/iranBoundary";
 import type { IranGeoJsonFeature } from "./useIranBoundary";
@@ -45,6 +47,7 @@ export function useTrajectoryAlerts(
 } {
   const { lastUpdate, serverPositions, connected, serverTrajectoryByAlertId } = useOrefAlerts(wsUrl);
   const placeResolver = usePlaceResolver();
+  const { testTrajectoryAlert } = useOrefAlertUi();
   const [trajectoryAlerts, setTrajectoryAlerts] = useState<TrajectoryAlertState[]>([]);
   /** Fallback: trajectory from GET /api/alerts/:id/render-data when WS inference_result not yet received (main map matches screenshot). */
   const [renderDataTrajectoryByAlertId, setRenderDataTrajectoryByAlertId] = useState<Record<string, ServerTrajectory>>({});
@@ -122,10 +125,14 @@ export function useTrajectoryAlerts(
       });
   }, [lastUpdate, serverPositions, placeResolver, serverTrajectoryByAlertId, renderDataTrajectoryByAlertId, renderDataRetryTrigger]);
 
+  // The local Test Alert stays on the map until Clear (live alerts repeat with new ids).
+  const activeUpdate: RawOrefPayload | null = testTrajectoryAlert ?? lastUpdate;
+
   useEffect(() => {
-    if (!lastUpdate?.id || !Array.isArray(lastUpdate.data) || lastUpdate.data.length === 0) {
+    if (!activeUpdate?.id || !Array.isArray(activeUpdate.data) || activeUpdate.data.length === 0) {
       return;
     }
+    const lastUpdate = activeUpdate;
     const id = String(lastUpdate.id);
 
     // Use only this alert's area names for positions (each alert calculated by its own data, not shared pins).
@@ -154,31 +161,9 @@ export function useTrajectoryAlerts(
     if (!eligible) return;
 
     const positions = eligible.areas.map((a) => a.point);
-    const areaCount = eligible.areas.length;
-    const serverTrajectory = serverTrajectoryByAlertId[id] ?? renderDataTrajectoryByAlertId[id];
 
-    // Prefer server (screenshot) trajectory when we have it for Iran, so main map uses same logic as screenshot (south Iran and all Iran).
-    const useServerTrajectory =
-      serverTrajectory?.polyline?.length &&
-      (serverTrajectory.trajectoryTarget === "iran" || serverTrajectory.trajectoryTarget === "lebanon");
-
-    let result: TrajectoryResult | null;
-    if (useServerTrajectory) {
-      result = {
-        polyline: serverTrajectory!.polyline as import("../types/oref.types").GeoPoint[],
-        source: serverTrajectory!.trajectoryTarget,
-      };
-    } else {
-      result = computeTrajectory(
-        positions,
-        iranBoundarySegments,
-        iranGeoJson,
-        undefined,
-        areaCount,
-        irBases,
-        lebanonGeoJson
-      );
-    }
+    // Estimated trajectory: launch origin from the alert area location, arc to the centroid.
+    const result: TrajectoryResult | null = computeEstimatedTrajectory(positions);
     if (!result) return;
 
     const clearAt = Date.now() + CLEAR_AFTER_MS;
@@ -193,7 +178,7 @@ export function useTrajectoryAlerts(
       }
       return [...prev, newItem];
     });
-  }, [lastUpdate, serverPositions, placeResolver, serverTrajectoryByAlertId, renderDataTrajectoryByAlertId, iranBoundarySegments, iranGeoJson, irBases, lebanonGeoJson]);
+  }, [activeUpdate, serverPositions, placeResolver, serverTrajectoryByAlertId, renderDataTrajectoryByAlertId, iranBoundarySegments, iranGeoJson, irBases, lebanonGeoJson]);
 
   useEffect(() => {
     const id = setInterval(() => {

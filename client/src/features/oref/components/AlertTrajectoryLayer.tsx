@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Entity, PolylineGraphics } from "resium";
+import { Entity, LabelGraphics, PolylineGraphics } from "resium";
 import { useCesium } from "resium";
 import { useOrefTrajectory } from "../context/OrefTrajectoryContext";
 import type { TrajectoryAlertState } from "../hooks/useTrajectoryAlerts";
@@ -69,6 +69,8 @@ const SingleTrajectoryPolyline: FC<{
   item: TrajectoryAlertState;
   poly: GeoPoint[];
 }> = memo(function SingleTrajectoryPolyline({ item, poly }) {
+  const estimated = item.result.estimated === true;
+  const originLabel = item.result.originLabel;
   const directed = useMemo(() => ensureDirectionIsraelToIran(poly), [poly]);
   const key = polylineKey(directed);
   const lastKeyRef = useRef<string>("");
@@ -89,14 +91,51 @@ const SingleTrajectoryPolyline: FC<{
 
   if (positions.length < 2) return null;
 
+  // Polyline starts at the alert centroid and ends at the origin (existing convention).
+  // Put the label near the centroid so it stays on screen when the origin is far away.
+  const labelIndex = Math.min(positions.length - 1, Math.max(1, Math.round(positions.length * 0.15)));
+  const originPos = positions[labelIndex];
+  const labelText = originLabel
+    ? `Estimated trajectory – ${originLabel}`
+    : "Estimated trajectory";
+
   return (
-    <Entity id={`oref-trajectory-polyline-${item.id}`}>
-      <PolylineGraphics
-        positions={positions}
-        width={3}
-        material={Cesium.Color.RED.withAlpha(0.45)}
-      />
-    </Entity>
+    <>
+      <Entity id={`oref-trajectory-polyline-${item.id}`}>
+        <PolylineGraphics
+          positions={positions}
+          width={estimated ? 4 : 3}
+          material={
+            estimated
+              ? new Cesium.PolylineDashMaterialProperty({
+                  color: Cesium.Color.RED.withAlpha(0.85),
+                  dashLength: 16,
+                })
+              : Cesium.Color.RED.withAlpha(0.45)
+          }
+        />
+      </Entity>
+      {estimated && (
+        <Entity
+          id={`oref-trajectory-label-${item.id}`}
+          position={originPos}
+        >
+          <LabelGraphics
+            text={labelText}
+            font="13px sans-serif"
+            fillColor={Cesium.Color.WHITE}
+            outlineColor={Cesium.Color.BLACK}
+            outlineWidth={3}
+            style={Cesium.LabelStyle.FILL_AND_OUTLINE}
+            showBackground
+            backgroundColor={Cesium.Color.BLACK.withAlpha(0.6)}
+            pixelOffset={new Cesium.Cartesian2(0, -14)}
+            verticalOrigin={Cesium.VerticalOrigin.BOTTOM}
+            disableDepthTestDistance={Number.POSITIVE_INFINITY}
+          />
+        </Entity>
+      )}
+    </>
   );
 });
 
@@ -117,7 +156,7 @@ const AlertTrajectoryLayer: FC = memo(function AlertTrajectoryLayer() {
       const poly = item.result.polyline;
       if (!poly?.length) continue;
       // Do not refine server/screenshot trajectory so main map matches screenshot exactly.
-      if (item.result.source === "iran" || item.result.source === "lebanon") continue;
+      if (item.result.estimated || item.result.source === "iran" || item.result.source === "lebanon") continue;
       const refined = refineEndWithPick(scene, poly);
       if (refined) {
         next[item.id] = refined;
@@ -150,7 +189,7 @@ const AlertTrajectoryLayer: FC = memo(function AlertTrajectoryLayer() {
   const displayPoly = useCallback(
     (item: TrajectoryAlertState): GeoPoint[] => {
       // Use server/screenshot polyline as-is (no refinement) so main map matches screenshot.
-      if (item.result.source === "iran" || item.result.source === "lebanon") {
+      if (item.result.estimated || item.result.source === "iran" || item.result.source === "lebanon") {
         return item.result.polyline;
       }
       return refinedPolylines[item.id] ?? item.result.polyline;
