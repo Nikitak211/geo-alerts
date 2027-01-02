@@ -15,6 +15,7 @@ import React, {
 } from "react";
 import { BillboardGraphics, Entity, LabelGraphics } from "resium";
 import { useCesium } from "resium";
+import { isValidCoordinate } from "../../../utils/coordinateGuard";
 import {
   IR_BASE_CLUSTER_PIXEL_PX,
   clusterIrBasesByPixelDistance,
@@ -231,6 +232,7 @@ const IrBasesLayer: FC = memo(function IrBasesLayer() {
       {entities.map((e) => {
         if (e.kind === "leaf") {
           const { point } = e;
+          if (!isValidCoordinate(point?.lon, point?.lat)) return null;
           const svgStr = TooltipSvg({
             name: point.name,
             type: point.baseType,
@@ -270,6 +272,7 @@ const IrBasesLayer: FC = memo(function IrBasesLayer() {
           );
         }
 
+        if (!isValidCoordinate(e.lon, e.lat)) return null;
         return (
           <Entity
             key={e.id}
