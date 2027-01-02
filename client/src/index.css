@@ -154,6 +154,7 @@ body,
     transform: none;
   }
 
+  .cesium-viewer-bottom,
   .cesium-widget-credits,
   .leaflet-control-attribution {
     max-width: calc(100vw - 16px);

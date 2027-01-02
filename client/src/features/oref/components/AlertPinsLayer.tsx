@@ -8,6 +8,7 @@ import { BillboardGraphics, Entity } from "resium";
 import { useOrefTrajectory } from "../context/OrefTrajectoryContext";
 
 import Missile from "../../../components/Pin/missile.png";
+import { PIN_BILLBOARD_SCALE } from "../../../components/Pin/pinDisplay";
 
 const AlertPinsLayer: FC = memo(function AlertPinsLayer() {
   const { trajectoryAlerts } = useOrefTrajectory();
@@ -22,8 +23,8 @@ const AlertPinsLayer: FC = memo(function AlertPinsLayer() {
           >
             <BillboardGraphics
               image={Missile}
-              scale={0.1}
-              color={Cesium.Color.RED}
+              scale={PIN_BILLBOARD_SCALE}
+              color={Cesium.Color.WHITE}
             />
           </Entity>
         ))

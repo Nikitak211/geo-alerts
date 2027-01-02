@@ -94,7 +94,7 @@ export const isMissileLikeTitle = (title: string | null | undefined, cat?: strin
 /**
  * Pick the map icon kind for an alert, by title keyword only (no `cat` fallback, as on master).
  * Order: event ended -> white triangle; rocket keyword -> missile; drone keyword -> uav;
- * everything else -> warning triangle (red tint, black), including the Test Alert.
+ * everything else -> warning icon, including the Test Alert.
  */
 export function classifyAlertIcon(title: string | null | undefined): AlertIconKind {
   const t = clean(title);

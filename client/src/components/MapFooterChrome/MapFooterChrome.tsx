@@ -32,7 +32,7 @@ export const MapFooterChrome: FC<MapFooterChromeProps> = ({
           xs: mobileAlertsExpanded
             ? MOBILE_ALERT_FEED_EXPANDED_CLEARANCE
             : MOBILE_ALERT_FEED_COLLAPSED_CLEARANCE,
-          sm: 32,
+          sm: 72,
         },
         zIndex: 11,
         display: "flex",
