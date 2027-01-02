@@ -6,6 +6,7 @@ import Uav from "./uav.png";
 import Missile from "./missile.png";
 import Warning from "./warning.png";
 import Ended from "./ended.png";
+import { isValidCoordinate } from "../../utils/coordinateGuard";
 import { classifyAlertIcon } from "../../features/oref/utils/alertTitle";
 import { useZoneFilter } from "../../features/zoneFilter/ZoneFilterContext";
 import {
@@ -31,6 +32,8 @@ export const Pin: FC<{
         : kind === "uav"
           ? Uav
           : Warning;
+
+  if (!isValidCoordinate(center.lon, center.lat)) return null;
 
   return (
     <Entity position={Cartesian3.fromDegrees(center.lon, center.lat)}>

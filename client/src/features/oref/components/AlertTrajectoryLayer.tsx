@@ -18,6 +18,10 @@ import { useCesium } from "resium";
 import { useOrefTrajectory } from "../context/OrefTrajectoryContext";
 import type { TrajectoryAlertState } from "../hooks/useTrajectoryAlerts";
 import type { GeoPoint } from "../types/oref.types";
+import {
+  isValidPolyline,
+  isValidCartesianPositions,
+} from "../../../utils/coordinateGuard";
 
 const IRAN_BORDER_ID_PREFIX = "iran-border";
 
@@ -87,7 +91,12 @@ const SingleTrajectoryPolyline: FC<{
     return next;
   }, [key, directed]);
 
-  if (positions.length < 2) return null;
+  if (
+    positions.length < 2 ||
+    !isValidPolyline(poly) ||
+    !isValidCartesianPositions(positions)
+  )
+    return null;
 
   return (
     <Entity id={`oref-trajectory-polyline-${item.id}`}>

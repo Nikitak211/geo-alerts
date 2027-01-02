@@ -25,6 +25,7 @@ import {
 import { summarizeNews } from "../utils/summarize";
 import type { NewsMapEntity, NewsType } from "../types";
 import { NewsHoverTooltip } from "./NewsHoverTooltip";
+import { isValidCoordinate } from "../../../utils/coordinateGuard";
 
 const PROP_KIND = "newsKind";
 const PROP_ENTITY_ID = "newsEntityId";
@@ -228,6 +229,7 @@ export const NewsMarkersLayer: FC = memo(function NewsMarkersLayer() {
     <>
       {entities.map((e) => {
         if (e.kind === "leaf") {
+          if (!isValidCoordinate(e.item?.lon, e.item?.lat)) return null;
           const color = NEWS_TYPE_COLOR[e.item.type];
           const letter = NEWS_TYPE_LABEL[e.item.type].charAt(0);
           return (
@@ -252,6 +254,7 @@ export const NewsMarkersLayer: FC = memo(function NewsMarkersLayer() {
           );
         }
 
+        if (!isValidCoordinate(e.lon, e.lat)) return null;
         const color = NEWS_TYPE_COLOR[e.type];
         return (
           <Entity

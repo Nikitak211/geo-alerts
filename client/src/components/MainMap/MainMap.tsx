@@ -1,6 +1,6 @@
 import { FC, memo, useEffect, useState } from "react";
 import { Box } from "@mui/material";
-import { ImageryLayer, Viewer } from "resium";
+import { ImageryLayer, Viewer, useCesium } from "resium";
 import { Credit, SceneMode, UrlTemplateImageryProvider } from "cesium";
 import { Events } from "../../Events";
 import { AlertPlacesProvider } from "../../contexts/AlertPlacesContext";
@@ -66,6 +66,44 @@ const NewsScopeHost: FC = () => {
   );
 };
 
+const RenderRecovery: FC = () => {
+  const { viewer } = useCesium();
+
+  useEffect(() => {
+    if (!viewer) return;
+    const scene = viewer.scene;
+    scene.rethrowRenderErrors = false;
+    let lastRestart = 0;
+    let timer: number | undefined;
+
+    const restart = () => {
+      timer = undefined;
+      if (viewer.isDestroyed()) return;
+      lastRestart = Date.now();
+      viewer.container
+        .querySelectorAll(".cesium-widget-errorPanel")
+        .forEach((panel) => panel.remove());
+      viewer.useDefaultRenderLoop = true;
+    };
+
+    const remove = scene.renderError.addEventListener(
+      (_scene: unknown, error: unknown) => {
+        console.warn("Cesium render error", error);
+        if (timer !== undefined) return;
+        const remaining = 2000 - (Date.now() - lastRestart);
+        timer = window.setTimeout(restart, Math.max(0, remaining));
+      },
+    );
+
+    return () => {
+      remove();
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [viewer]);
+
+  return null;
+};
+
 export const MainMap: FC<MainMapProps> = memo(function MainMap({
   toolbarVisible: _toolbarVisible = false,
 }) {
@@ -100,6 +138,7 @@ export const MainMap: FC<MainMapProps> = memo(function MainMap({
           animation={false}
           style={VIEWER_STYLE}
         >
+          <RenderRecovery />
           <PlaceResolverProvider citiesUrl={CITIES_URL} geojsonUrl={GEOJSON_URL}>
             <AlertPlacesProvider>
               <OrefTrajectoryProvider>

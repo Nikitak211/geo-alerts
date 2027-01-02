@@ -5,6 +5,7 @@
 import * as Cesium from "cesium";
 import { FC, memo } from "react";
 import { BillboardGraphics, Entity } from "resium";
+import { isValidPoint } from "../../../utils/coordinateGuard";
 import { useOrefTrajectory } from "../context/OrefTrajectoryContext";
 import { useZoneFilter } from "../../zoneFilter/ZoneFilterContext";
 
@@ -18,7 +19,7 @@ const AlertPinsLayer: FC = memo(function AlertPinsLayer() {
   return (
     <>
       {trajectoryAlerts.map((item) =>
-        (item.alert?.areas ?? []).map((area, i) => (
+        (item.alert?.areas ?? []).map((area, i) => isValidPoint(area?.point) && (
           <Entity
             key={`${item.id}-${area.name}-${i}`}
             position={Cesium.Cartesian3.fromDegrees(area.point[0], area.point[1])}
