@@ -26,6 +26,8 @@ export type OrefAlert = {
 export type OrefNormalizedAlert = {
   id: string;
   title: string;
+  /** OREF category code ("1" = rockets and missiles). */
+  cat?: string;
   data: string[];
   positions: GeoPoint[];
   time?: Date;

@@ -55,6 +55,14 @@ public sealed class SecurityHeadersMiddleware
             h["Permissions-Policy"] = "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)";
             h["Cross-Origin-Opener-Policy"] = "same-origin";
             h["X-Permitted-Cross-Domain-Policies"] = "none";
+            // The SPA shell must always be revalidated so a new deploy is picked up;
+            // hashed /static assets keep the default caching.
+            var path = context.Request.Path.Value ?? "";
+            var isHtml = (context.Response.ContentType ?? "").StartsWith("text/html", StringComparison.OrdinalIgnoreCase);
+            if (isHtml || path == "/" || path.EndsWith("/index.html", StringComparison.OrdinalIgnoreCase))
+            {
+                h["Cache-Control"] = "no-cache";
+            }
             h.Remove("Server");
             h.Remove("X-Powered-By");
             return Task.CompletedTask;

@@ -30,6 +30,7 @@ export function normalizeOrefAlert(
   const id = raw?.id != null ? String(raw.id) : "";
   const title = typeof raw?.title === "string" ? raw.title : "";
   const data = Array.isArray(raw?.data) ? raw.data : [];
+  const cat = raw?.cat != null ? String(raw.cat) : "";
 
   const positions: [number, number][] = data.map((name) => {
     const c = positionByPlace[name];
@@ -42,6 +43,7 @@ export function normalizeOrefAlert(
   return {
     id,
     title,
+    cat,
     data,
     positions,
     time: new Date(),

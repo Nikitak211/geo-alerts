@@ -119,15 +119,15 @@ function AlertTesterContent() {
   }, []);
 
   const placesMapRef = useRef<
-    Record<string, { title: string; expiresAt: number }>
+    Record<string, { title: string; cat?: string; expiresAt: number }>
   >({});
 
   const syncPlaces = useCallback(() => {
     const now = Date.now();
     const map = placesMapRef.current;
-    const next: { place: string; title: string }[] = [];
+    const next: { place: string; title: string; cat?: string }[] = [];
     for (const [place, v] of Object.entries(map)) {
-      if (v.expiresAt > now) next.push({ place, title: v.title });
+      if (v.expiresAt > now) next.push({ place, title: v.title, cat: v.cat });
       else delete map[place];
     }
     setPlaces(next);
@@ -168,6 +168,7 @@ function AlertTesterContent() {
       for (const place of latest.data ?? []) {
         placesMapRef.current[place] = {
           title: latest.title ?? "",
+          cat: latest.cat ?? "",
           expiresAt: now + CITY_TTL_MS,
         };
       }

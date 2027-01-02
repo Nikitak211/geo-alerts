@@ -6,14 +6,15 @@ import { Pin } from "../Pin";
 const PinWithGeo: FC<{
   place: string;
   title: string;
+  cat?: string;
   serverPositions?: Record<string, import("../../types").GeoBox>;
-}> = memo(({ place, title, serverPositions }) => {
+}> = memo(({ place, title, cat, serverPositions }) => {
   const { center } = usePlaceGeo(place, {
     fallbackToWebApi: false,
     serverPositions,
   });
     if (!center) return null;
-    return <Pin center={center} title={title} />;
+    return <Pin center={center} title={title} cat={cat} />;
   },
 );
 PinWithGeo.displayName = "PinWithGeo";
@@ -23,11 +24,12 @@ export const LayerPins: FC = memo(() => {
 
   return (
     <>
-      {places.map(({ place, title }, i) => (
+      {places.map(({ place, title, cat }, i) => (
         <PinWithGeo
           key={`${place}-${title}-${i}`}
           place={place}
           title={title}
+          cat={cat}
           serverPositions={serverPositions}
         />
       ))}
