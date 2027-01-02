@@ -15,6 +15,7 @@ import {
   formatConfidenceDisplay,
 } from "./displayRules";
 import missileIconUrl from "../../components/Pin/missile.png";
+import { RENDER_ICON_SIZE } from "../../components/Pin/pinDisplay";
 import { getApiBase, alertsApi } from "../../utils/helper";
 import {
   configuredMapTiles,
@@ -38,8 +39,8 @@ const ABSOLUTE_MAX_WAIT_MS = 12000;
 /** Leaflet icon for trajectory origin (missile.png). */
 const missileIcon = L.icon({
   iconUrl: missileIconUrl,
-  iconSize: [32, 32],
-  iconAnchor: [16, 16],
+  iconSize: [RENDER_ICON_SIZE, RENDER_ICON_SIZE],
+  iconAnchor: [RENDER_ICON_SIZE / 2, RENDER_ICON_SIZE / 2],
 });
 
 function getAlertIdFromUrl(): string | null {

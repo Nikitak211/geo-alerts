@@ -230,7 +230,7 @@ let geoLoaded = false;
 let geoLoading: Promise<void> | null = null;
 let geoIndex: Map<string, Feature[]> = new Map();
 
-async function ensureMunicipalitiesLoaded(signal?: AbortSignal) {
+async function ensureMunicipalitiesLoaded() {
   if (geoLoaded) return;
   if (geoLoading) return geoLoading;
 
@@ -238,9 +238,9 @@ async function ensureMunicipalitiesLoaded(signal?: AbortSignal) {
     const url = getMunicipalitiesUrl();
     let res: Response;
     try {
+      // Shared cache load: a single pin unmount must not abort it for every pin.
       res = await fetch(url, {
         headers: { Accept: "application/json" },
-        signal,
         mode: "cors",
       });
     } catch (e) {
@@ -322,13 +322,14 @@ function bboxAroundPoint(lat: number, lon: number, deltaDeg = 0.005): [number, n
   return [lat - deltaDeg, lat + deltaDeg, lon - deltaDeg, lon + deltaDeg];
 }
 
-async function ensureCitiesLoaded(signal?: AbortSignal): Promise<void> {
+async function ensureCitiesLoaded(): Promise<void> {
   if (citiesLoaded) return;
   if (citiesLoading) return citiesLoading;
 
   citiesLoading = (async () => {
     try {
-      const res = await fetch(CITIES_URL, { signal, headers: { Accept: "application/json" } });
+      // Shared cache load: a single pin unmount must not abort it for every pin.
+      const res = await fetch(CITIES_URL, { headers: { Accept: "application/json" } });
       if (!res.ok) return;
       const data = await res.json();
       const list = Array.isArray(data) ? data : [];
@@ -593,7 +594,7 @@ export async function getPlaceGeo(
   const { signal, fallbackToWebApi = true } = options;
   if (placeGeoCache.has(place)) return placeGeoCache.get(place)!;
 
-  await ensureCitiesLoaded(signal);
+  await ensureCitiesLoaded();
   const placeTrimmed = place.trim();
   // Prefer longer keys first; reject short-key matches so we don't show e.g. נשר for "אזור תעשייה נשר - רמלה"
   const keysBySpecificity = buildLookupKeys(place).sort(
@@ -616,7 +617,7 @@ export async function getPlaceGeo(
     }
   }
 
-  await ensureMunicipalitiesLoaded(signal);
+  await ensureMunicipalitiesLoaded();
   if (geoLoaded) {
     const matched = new Set<Feature>();
     const geoKeysBySpecificity = buildLookupKeys(place).sort(
