@@ -23,8 +23,11 @@ export const MapFooterChrome: FC<MapFooterChromeProps> = ({
       data-testid="map-footer-chrome"
       sx={{
         position: "absolute",
-        left: 8,
-        right: 8,
+        left: { xs: "max(8px, env(safe-area-inset-left))", sm: 8 },
+        right: { xs: "max(8px, env(safe-area-inset-right))", sm: 8 },
+        maxWidth: "100%",
+        boxSizing: "border-box",
+        overflow: "hidden",
         bottom: {
           xs: mobileAlertsExpanded
             ? MOBILE_ALERT_FEED_EXPANDED_CLEARANCE

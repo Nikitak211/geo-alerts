@@ -83,8 +83,10 @@ export const NewsStatusNotice: FC = () => {
         bgcolor: "rgba(26,29,26,0.9)",
         color: "#e6ecdf",
         fontSize: 13,
-        maxWidth: { xs: "100%", sm: 360 },
+        maxWidth: "100%",
+        boxSizing: "border-box",
         overflowWrap: "anywhere",
+        wordBreak: "break-word",
       }}
     >
       <span lang="he" dir="rtl">{text.he}</span> · <span lang="en">{text.en}</span>
