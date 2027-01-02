@@ -25,7 +25,7 @@ function AlertTesterContent() {
   const { setPlaces, setServerPositions, clearAll } = useAlertPlaces();
   const { lastUpdate, serverPositions, connected, clearTrajectories } =
     useOrefTrajectory();
-  const { publish, setTestTrajectoryAlert } = useOrefAlertUi();
+  const { publish } = useOrefAlertUi();
 
   const [highlightedNames, setHighlightedNames] = useState<Set<string>>(
     new Set(),
@@ -246,22 +246,19 @@ function AlertTesterContent() {
     setAlerts((prev) => [payload, ...prev]);
     startBlink(payload.id, 8000);
     payload.data.forEach((d) => highlightCity(d));
-    // Feed the test alert into the trajectory pipeline (same rendering as live alerts).
-    setTestTrajectoryAlert(payload);
-  }, [soundEnabled, highlightCity, setTestTrajectoryAlert]);
+  }, [soundEnabled, highlightCity]);
 
   const clearAlerts = useCallback(() => {
     setAlerts([]);
     clearAll();
     clearTrajectories();
-    setTestTrajectoryAlert(null);
     setBlinking({});
     clearAllCityHighlights();
     Object.values(blinkTimeoutsRef.current).forEach((t) =>
       window.clearTimeout(t),
     );
     blinkTimeoutsRef.current = {};
-  }, [clearAll, clearTrajectories, clearAllCityHighlights, setTestTrajectoryAlert]);
+  }, [clearAll, clearTrajectories, clearAllCityHighlights]);
 
   useEffect(() => {
     publish({

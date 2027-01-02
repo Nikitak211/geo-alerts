@@ -20,9 +20,6 @@ export type OrefAlertUiValue = {
   enableSound: () => void | Promise<void>;
   disableSound: () => void;
   unlockSound: () => void;
-  /** Local Test Alert payload, so the map trajectory uses the same path as live alerts. */
-  testTrajectoryAlert: AlertPayload | null;
-  setTestTrajectoryAlert: (alert: AlertPayload | null) => void;
   /** Called by AlertTester to push live UI state. */
   publish: ( partial: Partial<Omit<OrefAlertUiValue, "publish" | "ready">> & {
     ready?: boolean;
@@ -42,8 +39,6 @@ const defaultValue: OrefAlertUiValue = {
   enableSound: noop,
   disableSound: noop,
   unlockSound: noop,
-  testTrajectoryAlert: null,
-  setTestTrajectoryAlert: noop,
   publish: noop,
 };
 
@@ -52,7 +47,7 @@ const OrefAlertUiContext = createContext<OrefAlertUiValue>(defaultValue);
 export const OrefAlertUiProvider: FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const [state, setState] = useState<Omit<OrefAlertUiValue, "publish" | "testTrajectoryAlert" | "setTestTrajectoryAlert">>({
+  const [state, setState] = useState<Omit<OrefAlertUiValue, "publish">>({
     connected: false,
     alerts: [],
     blinking: {},
@@ -65,12 +60,6 @@ export const OrefAlertUiProvider: FC<{ children: ReactNode }> = ({
     unlockSound: noop,
   });
 
-  const [testTrajectoryAlert, setTestTrajectoryAlertState] = useState<AlertPayload | null>(null);
-  const setTestTrajectoryAlert = useCallback(
-    (alert: AlertPayload | null) => setTestTrajectoryAlertState(alert),
-    []
-  );
-
   const publish = useCallback(
     (partial: Partial<Omit<OrefAlertUiValue, "publish">>) => {
       setState((prev) => ({ ...prev, ...partial }));
@@ -79,8 +68,8 @@ export const OrefAlertUiProvider: FC<{ children: ReactNode }> = ({
   );
 
   const value = useMemo(
-    () => ({ ...state, publish, testTrajectoryAlert, setTestTrajectoryAlert }),
-    [state, publish, testTrajectoryAlert, setTestTrajectoryAlert]
+    () => ({ ...state, publish }),
+    [state, publish]
   );
 
   return (

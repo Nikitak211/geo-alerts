@@ -11,6 +11,10 @@
 
 export type AlertIconKind = "missile" | "uav" | "warning" | "ended";
 
+/** Rocket keyword for the pin icon. */
+export const ROCKET_ICON_KEYWORD = "ירי רקטות וטילים";
+/** Drone keyword for the pin icon. */
+export const UAV_ICON_KEYWORD = "חדירת כלי טיס עוין";
 /** Rocket / missile fire keywords. */
 export const ROCKET_KEYWORDS = ["ירי רקטות וטילים", "רקטות", "טילים"] as const;
 /** Hostile aircraft / drone intrusion keywords. */
@@ -87,15 +91,15 @@ export function isRocketAlert(
 export const isMissileLikeTitle = (title: string | null | undefined, cat?: string | number | null) =>
   isRocketAlert(title, cat);
 
-/** Pick the map icon kind for an alert. */
-export function classifyAlertIcon(
-  title: string | null | undefined,
-  cat?: string | number | null,
-): AlertIconKind {
+/**
+ * Pick the map icon kind for an alert, by title keyword only (no `cat` fallback, as on master).
+ * Order: event ended -> white triangle; rocket keyword -> missile; drone keyword -> uav;
+ * everything else -> warning triangle (red tint, black), including the Test Alert.
+ */
+export function classifyAlertIcon(title: string | null | undefined): AlertIconKind {
   const t = clean(title);
   if (isEndedTitle(t)) return "ended";
-  if (isRocketAlert(t, cat)) return "missile";
-  if (isUavAlertTitle(t)) return "uav";
-  if (!isGeneralNoticeTitle(t) && clean(cat) === UAV_CAT) return "uav";
+  if (t.includes(ROCKET_ICON_KEYWORD)) return "missile";
+  if (t.includes(UAV_ICON_KEYWORD)) return "uav";
   return "warning";
 }

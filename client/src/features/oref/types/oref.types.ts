@@ -39,17 +39,11 @@ export type TrajectoryInput = {
 };
 
 /** Detected source corridor label. */
-export type TrajectorySource = "lebanon" | "iran" | "gaza" | "yemen" | "unknown";
+export type TrajectorySource = "lebanon" | "iran" | "unknown";
 
 /** Result of trajectory engine: polyline + detected source. */
 export type TrajectoryResult = {
   /** Polyline from border (Iran/Lebanon side) to impact centroid; multiple points for smooth render. */
   polyline: GeoPoint[];
   source: TrajectorySource;
-  /** True when the line is an estimated origin → centroid arc. */
-  estimated?: boolean;
-  /** Human label of the estimated launch origin (e.g. "Gaza"). */
-  originLabel?: string;
-  /** Straight distance from estimated origin to centroid, km. */
-  distanceKm?: number;
 };

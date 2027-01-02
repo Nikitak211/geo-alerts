@@ -1,15 +1,14 @@
 /**
  * Trajectory eligibility: only certain alerts generate a path.
  * - type === "oref_update"
- * - title is a rockets/missiles alert ("ירי רקטות וטילים", suffix allowed) or the Test Alert; rocket cat "1" is a fallback when the title has no known type
- * - at least 1 valid area.
+ * - title is a rockets/missiles alert ("ירי רקטות וטילים", suffix allowed; keyword match)
+ * - at least 10 valid areas (fewer than 10 → no trajectory; 10+ → use all for direction fit).
  */
 
-import { isRocketAlert } from "./alertTitle";
+import { isRocketAlertTitle } from "./alertTitle";
 import type { OrefNormalizedAlert, OrefArea, OrefAlert } from "../types/oref.types";
 
-/** At least one located area is enough to draw an estimated trajectory. */
-const MIN_AREA_COUNT = 1;
+const MIN_AREA_COUNT = 10;
 
 function isValidPoint(lon: number, lat: number): boolean {
   return (
@@ -29,7 +28,7 @@ function isPlaceIgnored(name: string): boolean {
  * Returns true if this normalized alert should generate a trajectory.
  */
 export function isEligibleForTrajectory(alert: OrefNormalizedAlert): boolean {
-  if (!isRocketAlert(alert.title, alert.cat)) return false;
+  if (!isRocketAlertTitle(alert.title)) return false;
   if (!alert.data?.length || !alert.positions?.length) return false;
 
   const validAreas: OrefArea[] = [];
