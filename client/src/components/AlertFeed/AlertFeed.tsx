@@ -1,13 +1,28 @@
-import { FC, useMemo, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import { Box, Button, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useOrefAlertUi } from "../../contexts/OrefAlertUiContext";
 import { tactical } from "../../theme";
+import { MOBILE_ALERT_FEED_EXPANDED_HEIGHT } from "../MapFooterChrome/layout";
 
-export const AlertFeed: FC = () => {
+type AlertFeedProps = {
+  onMobileExpandedChange?: (expanded: boolean) => void;
+};
+
+export const AlertFeed: FC<AlertFeedProps> = ({ onMobileExpandedChange }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!isMobile && mobileExpanded) {
+      setMobileExpanded(false);
+    }
+  }, [isMobile, mobileExpanded]);
+
+  useEffect(() => {
+    onMobileExpandedChange?.(isMobile && mobileExpanded);
+  }, [isMobile, mobileExpanded, onMobileExpandedChange]);
   const {
     connected,
     alerts,
@@ -57,7 +72,7 @@ export const AlertFeed: FC = () => {
         minWidth: { xs: 0, sm: 240 },
         maxWidth: { xs: "none", sm: 300 },
         height: {
-          xs: mobileExpanded ? "min(58dvh, 440px)" : "auto",
+          xs: mobileExpanded ? MOBILE_ALERT_FEED_EXPANDED_HEIGHT : "auto",
           sm: "100%",
         },
         maxHeight: { xs: "calc(100% - 16px)", sm: "none" },

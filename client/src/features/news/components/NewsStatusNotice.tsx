@@ -76,17 +76,15 @@ export const NewsStatusNotice: FC = () => {
       role="status"
       aria-live="polite"
       sx={{
-        position: "absolute",
-        right: 8,
-        bottom: { xs: "calc(64px + env(safe-area-inset-bottom))", sm: 32 },
-        zIndex: 11,
+        alignSelf: { xs: "stretch", sm: "flex-end" },
         px: 1,
         py: 0.5,
         borderRadius: 1,
         bgcolor: "rgba(26,29,26,0.9)",
         color: "#e6ecdf",
         fontSize: 13,
-        maxWidth: { xs: "45vw", sm: 360 },
+        maxWidth: { xs: "100%", sm: 360 },
+        overflowWrap: "anywhere",
       }}
     >
       <span lang="he" dir="rtl">{text.he}</span> · <span lang="en">{text.en}</span>
