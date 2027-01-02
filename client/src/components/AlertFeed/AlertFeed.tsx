@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import { useOrefAlertUi } from "../../contexts/OrefAlertUiContext";
 import { tactical } from "../../theme";
 import { MOBILE_ALERT_FEED_EXPANDED_HEIGHT } from "../MapFooterChrome/layout";
+import { ZoneFilterControl } from "../../features/zoneFilter/ZoneFilterControl";
 
 type AlertFeedProps = {
   onMobileExpandedChange?: (expanded: boolean) => void;
@@ -191,6 +192,7 @@ export const AlertFeed: FC<AlertFeedProps> = ({ onMobileExpandedChange }) => {
           >
             Clear
           </Button>
+          <ZoneFilterControl />
           <Button
             size="small"
             variant={soundEnabled ? "contained" : "outlined"}
