@@ -6,12 +6,14 @@ import * as Cesium from "cesium";
 import { FC, memo } from "react";
 import { BillboardGraphics, Entity } from "resium";
 import { useOrefTrajectory } from "../context/OrefTrajectoryContext";
+import { useZoneFilter } from "../../zoneFilter/ZoneFilterContext";
 
 import Missile from "../../../components/Pin/missile.png";
 import { PIN_BILLBOARD_SCALE } from "../../../components/Pin/pinDisplay";
 
 const AlertPinsLayer: FC = memo(function AlertPinsLayer() {
   const { trajectoryAlerts } = useOrefTrajectory();
+  const { isIconVisible } = useZoneFilter();
 
   return (
     <>
@@ -24,7 +26,11 @@ const AlertPinsLayer: FC = memo(function AlertPinsLayer() {
             <BillboardGraphics
               image={Missile}
               scale={PIN_BILLBOARD_SCALE}
-              color={Cesium.Color.WHITE}
+              color={
+                isIconVisible(area.name)
+                  ? Cesium.Color.WHITE
+                  : Cesium.Color.WHITE.withAlpha(0)
+              }
             />
           </Entity>
         ))

@@ -9,6 +9,7 @@ import { MainMap } from "./components/MainMap/MainMap";
 import { useSignalRConnection } from "./contexts/SignalRConnectionContext";
 import { useOrefAlerts } from "./features/oref/hooks/useOrefAlerts";
 import { OrefAlertUiProvider } from "./contexts/OrefAlertUiContext";
+import { ZoneFilterProvider } from "./features/zoneFilter/ZoneFilterContext";
 
 /** Toolbar visibility: from runtime /api/config (Docker) or build-time REACT_APP_ACTIVE_TOOLBAR (local dev). */
 function useActiveToolbar(): boolean {
@@ -67,6 +68,7 @@ export const Main: FC = () => {
       ) : null}
 
       <OrefAlertUiProvider>
+      <ZoneFilterProvider>
       <Box
         component="main"
         id="main-content"
@@ -86,6 +88,7 @@ export const Main: FC = () => {
           <MapFooterChrome mobileAlertsExpanded={mobileAlertsExpanded} />
         </Box>
       </Box>
+      </ZoneFilterProvider>
       </OrefAlertUiProvider>
     </Box>
   );

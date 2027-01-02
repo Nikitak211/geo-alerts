@@ -14,7 +14,7 @@ const PinWithGeo: FC<{
     serverPositions,
   });
     if (!center) return null;
-    return <Pin center={center} title={title} cat={cat} />;
+    return <Pin center={center} title={title} cat={cat} place={place} />;
   },
 );
 PinWithGeo.displayName = "PinWithGeo";
