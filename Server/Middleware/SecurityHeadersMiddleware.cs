@@ -63,6 +63,13 @@ public sealed class SecurityHeadersMiddleware
             {
                 h["Cache-Control"] = "no-cache";
             }
+            // The update notice reads /version.json and the browser checks /sw.js:
+            // both must always be revalidated so a new release is detected.
+            if (path.Equals("/version.json", StringComparison.OrdinalIgnoreCase) ||
+                path.Equals("/sw.js", StringComparison.OrdinalIgnoreCase))
+            {
+                h["Cache-Control"] = "no-cache, no-store, must-revalidate";
+            }
             h.Remove("Server");
             h.Remove("X-Powered-By");
             return Task.CompletedTask;

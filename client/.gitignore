@@ -24,3 +24,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 public/cesium/
+# Generated build id for the update notice (client/scripts/write-version.js)
+public/version.json
+src/update/buildId.ts

@@ -14,6 +14,7 @@ import { appTheme } from "./theme";
 import { SignalRConnectionProvider } from "./contexts/SignalRConnectionContext";
 import "./index.css";
 import { CookieNotice } from "./components/legal/CookieNotice";
+import { UpdateNotice } from "./update/UpdateNotice";
 
 const _cesiumIonToken = process.env.REACT_APP_CESIUM_ION_ACCESS_TOKEN;
 if (_cesiumIonToken) {
@@ -48,6 +49,7 @@ root.render(
         <SignalRConnectionProvider>
           <Main />
           <CookieNotice />
+          <UpdateNotice />
         </SignalRConnectionProvider>
       )}
     </ThemeProvider>
