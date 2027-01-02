@@ -87,6 +87,7 @@ export const MainMap: FC<MainMapProps> = memo(function MainMap({
         <Viewer
           sceneMode={SceneMode.SCENE2D}
           contextOptions={VIEWER_CONTEXT_OPTIONS}
+          useBrowserRecommendedResolution={false}
           baseLayerPicker={false}
           baseLayer={false}
           geocoder={false}

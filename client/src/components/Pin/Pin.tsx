@@ -7,7 +7,10 @@ import Missile from "./missile.png";
 import Warning from "./warning.png";
 import Ended from "./ended.png";
 import { classifyAlertIcon } from "../../features/oref/utils/alertTitle";
-import { PIN_BILLBOARD_SCALE } from "./pinDisplay";
+import {
+  PIN_BILLBOARD_SCALE,
+  WARNING_PIN_BILLBOARD_SCALE,
+} from "./pinDisplay";
 
 export const Pin: FC<{
   center: { lat: number; lon: number };
@@ -29,7 +32,9 @@ export const Pin: FC<{
       <BillboardGraphics
         color={Color.WHITE}
         image={image}
-        scale={PIN_BILLBOARD_SCALE}
+        scale={
+          kind === "warning" ? WARNING_PIN_BILLBOARD_SCALE : PIN_BILLBOARD_SCALE
+        }
       />
     </Entity>
   );

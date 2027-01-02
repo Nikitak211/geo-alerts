@@ -1,8 +1,12 @@
 import {
   PIN_BILLBOARD_SCALE,
+  PIN_BILLBOARD_SIZE_PX,
+  PIN_ICON_PIXEL_SIZE,
   PREVIOUS_PIN_BILLBOARD_SCALE,
   PREVIOUS_RENDER_ICON_SIZE,
   RENDER_ICON_SIZE,
+  WARNING_ICON_PIXEL_SIZE,
+  WARNING_PIN_BILLBOARD_SCALE,
 } from "./pinDisplay";
 
 it("draws alert icons at half the previous map size", () => {
@@ -10,4 +14,14 @@ it("draws alert icons at half the previous map size", () => {
   expect(PIN_BILLBOARD_SCALE).toBe(0.05);
   expect(RENDER_ICON_SIZE).toBe(PREVIOUS_RENDER_ICON_SIZE / 2);
   expect(RENDER_ICON_SIZE).toBe(16);
+});
+
+it("scales the full-resolution warning icon with Cesium to the shared pin size", () => {
+  expect(WARNING_ICON_PIXEL_SIZE).toBe(1040);
+  expect(WARNING_PIN_BILLBOARD_SCALE).toBe(
+    PIN_BILLBOARD_SIZE_PX / WARNING_ICON_PIXEL_SIZE,
+  );
+  expect(WARNING_ICON_PIXEL_SIZE * WARNING_PIN_BILLBOARD_SCALE).toBe(
+    PIN_ICON_PIXEL_SIZE * PIN_BILLBOARD_SCALE,
+  );
 });
