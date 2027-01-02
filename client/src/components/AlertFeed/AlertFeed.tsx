@@ -1,13 +1,28 @@
-import { FC, useMemo, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import { Box, Button, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useOrefAlertUi } from "../../contexts/OrefAlertUiContext";
 import { tactical } from "../../theme";
+import { MOBILE_ALERT_FEED_EXPANDED_HEIGHT } from "../MapFooterChrome/layout";
 
-export const AlertFeed: FC = () => {
+type AlertFeedProps = {
+  onMobileExpandedChange?: (expanded: boolean) => void;
+};
+
+export const AlertFeed: FC<AlertFeedProps> = ({ onMobileExpandedChange }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  useEffect(() => {
+    if (!isMobile && mobileExpanded) {
+      setMobileExpanded(false);
+    }
+  }, [isMobile, mobileExpanded]);
+
+  useEffect(() => {
+    onMobileExpandedChange?.(isMobile && mobileExpanded);
+  }, [isMobile, mobileExpanded, onMobileExpandedChange]);
   const {
     connected,
     alerts,
@@ -50,25 +65,26 @@ export const AlertFeed: FC = () => {
       onClickCapture={unlockSound}
       sx={{
         position: { xs: "absolute", sm: "relative" },
-        left: { xs: 8, sm: "auto" },
-        right: { xs: 8, sm: "auto" },
+        left: { xs: 0, sm: "auto" },
+        right: { xs: 0, sm: "auto" },
         bottom: { xs: 0, sm: "auto" },
-        width: { xs: "auto", sm: "var(--alert-feed-w)" },
+        width: { xs: "100%", sm: "var(--alert-feed-w)" },
         minWidth: { xs: 0, sm: 240 },
-        maxWidth: { xs: "none", sm: 300 },
+        maxWidth: { xs: "100%", sm: 300 },
         height: {
-          xs: mobileExpanded ? "min(58dvh, 440px)" : "auto",
+          xs: mobileExpanded ? MOBILE_ALERT_FEED_EXPANDED_HEIGHT : "auto",
           sm: "100%",
         },
-        maxHeight: { xs: "calc(100% - 16px)", sm: "none" },
+        maxHeight: { xs: "100%", sm: "none" },
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
         bgcolor: "background.paper",
         borderRight: { xs: 0, sm: `1px solid ${tactical.hairline}` },
         borderTop: { xs: `1px solid ${tactical.hairlineStrong}`, sm: 0 },
-        borderRadius: { xs: "6px 6px 0 0", sm: 0 },
+        borderRadius: { xs: 0, sm: 0 },
         pb: { xs: "env(safe-area-inset-bottom)", sm: 0 },
+        boxSizing: "border-box",
         zIndex: 10,
         flexShrink: 0,
       }}
@@ -76,11 +92,16 @@ export const AlertFeed: FC = () => {
       <Box
         sx={{
           px: 1.25,
+          pl: { xs: "max(10px, env(safe-area-inset-left))", sm: 1.25 },
+          pr: { xs: "max(10px, env(safe-area-inset-right))", sm: 1.25 },
           minHeight: { xs: 52, sm: "auto" },
           py: { xs: 0.5, sm: 1 },
           display: "flex",
           alignItems: "center",
           gap: 1,
+          minWidth: 0,
+          maxWidth: "100%",
+          overflow: "hidden",
           borderBottom:
             !isMobile || mobileExpanded
               ? `1px solid ${tactical.hairline}`
@@ -97,6 +118,10 @@ export const AlertFeed: FC = () => {
             color: tactical.phosphor,
             m: 0,
             flex: 1,
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
           OREF Alert
@@ -110,6 +135,7 @@ export const AlertFeed: FC = () => {
             color: connected ? tactical.statusGreen : tactical.alertRed,
             letterSpacing: "0.04em",
             whiteSpace: "nowrap",
+            flexShrink: 0,
           }}
           aria-label={connected ? "connected" : "disconnected"}
         >

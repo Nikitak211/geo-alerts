@@ -92,6 +92,26 @@ it("renders collapsed controls that can expand on mobile", () => {
   expect(screen.getByRole("button", { name: /test alert/i })).toBeVisible();
 });
 
+it("reports mobile expand and collapse so map chrome can move", () => {
+  mobileViewport = true;
+  const onMobileExpandedChange = jest.fn();
+  render(
+    <ThemeProvider theme={appTheme}>
+      <OrefAlertUiProvider>
+        <AlertFeed onMobileExpandedChange={onMobileExpandedChange} />
+      </OrefAlertUiProvider>
+    </ThemeProvider>,
+  );
+
+  expect(onMobileExpandedChange).toHaveBeenCalledWith(false);
+
+  fireEvent.click(screen.getByRole("button", { name: /expand alert feed/i }));
+  expect(onMobileExpandedChange).toHaveBeenCalledWith(true);
+
+  fireEvent.click(screen.getByRole("button", { name: /collapse alert feed/i }));
+  expect(onMobileExpandedChange).toHaveBeenLastCalledWith(false);
+});
+
 it("shows active alerts and invokes available controls", () => {
   const testAlert = jest.fn();
   const clearAlerts = jest.fn();
